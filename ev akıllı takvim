@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ev Ekranı">
+<title>Mutfak Ev Ekranı — İstanbul</title>
+<style>
+  * {
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #0b1220;
+    color: #f1f5f9;
+    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Ana Kapsayici: 1280x800 ve iPad mini 1024x768 yatay tam ekran */
+  .dashboard {
+    width: 100%;
+    height: 100%;
+    max-width: 1280px;
+    max-height: 800px;
+    margin: 0 auto;
+    padding: 12px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+  }
+
+  /* Ust Bant: Saat + Tarih + Hava Durumu */
+  .top-bar {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+    -webkit-align-items: stretch;
+    align-items: stretch;
+    height: 132px;
+    margin-bottom: 10px;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .card {
+    background-color: #151f32;
+    border: 1px solid #26344d;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .clock-card {
+    -webkit-flex: 1.35;
+    flex: 1.35;
+    margin-right: 10px;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    padding: 10px 22px;
+    background-color: #16233a;
+    border-color: #2b3f63;
+  }
+
+  .clock-time-wrap {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: baseline;
+    align-items: baseline;
+  }
+
+  .clock-hm {
+    font-size: 74px;
+    font-weight: 700;
+    letter-spacing: -2px;
+    line-height: 1;
+    color: #ffffff;
+  }
+
+  .clock-sec {
+    font-size: 28px;
+    font-weight: 500;
+    color: #60a5fa;
+    margin-left: 6px;
+  }
+
+  .date-wrap {
+    text-align: right;
+  }
+
+  .date-day {
+    font-size: 26px;
+    font-weight: 700;
+    color: #f8fafc;
+    line-height: 1.2;
+  }
+
+  .date-full {
+    font-size: 18px;
+    font-weight: 400;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+
+  .weather-card {
+    -webkit-flex: 1;
+    flex: 1;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background-color: #142238;
+    border-color: #264063;
+  }
+
+  .weather-left {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+  }
+
+  .weather-icon {
+    width: 60px;
+    height: 60px;
+    margin-right: 12px;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .weather-temp {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1;
+    color: #ffffff;
+  }
+
+  .weather-desc {
+    font-size: 15px;
+    color: #cbd5e1;
+    margin-top: 4px;
+  }
+
+  .weather-right {
+    text-align: right;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-align-items: flex-end;
+    align-items: flex-end;
+  }
+
+  .weather-city {
+    font-size: 14px;
+    font-weight: 700;
+    color: #38bdf8;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .weather-meta {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+
+  .weather-status-row {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    margin-top: 6px;
+  }
+
+  .weather-updated {
+    font-size: 11px;
+    color: #64748b;
+    margin-right: 6px;
+  }
+
+  .icon-btn {
+    background-color: #24344d;
+    border: 1px solid #354a6b;
+    color: #cbd5e1;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+
+  .icon-btn:active {
+    background-color: #334a6e;
+  }
+
+  /* Ana 3 Sutunlu Alan */
+  .main-area {
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 0;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+  }
+
+  .col-left {
+    width: 31%;
+    margin-right: 10px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .col-mid {
+    width: 36%;
+    margin-right: 10px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .col-right {
+    width: 33%;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* Kart Basliklari */
+  .card-header {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #e2e8f0;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background-color: #1e293b;
+    color: #94a3b8;
+    border: 1px solid #334155;
+  }
+
+  .badge-amber {
+    background-color: #422006;
+    color: #fbbf24;
+    border-color: #78350f;
+  }
+
+  .badge-green {
+    background-color: #052e16;
+    color: #4ade80;
+    border-color: #14532d;
+  }
+
+  /* Ezan Vakitleri Karti */
+  .prayer-card {
+    -webkit-flex: 1.35;
+    flex: 1.35;
+    margin-bottom: 10px;
+    min-height: 0;
+  }
+
+  .next-prayer-box {
+    background-color: #1e2d45;
+    border: 1px solid #355078;
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .next-prayer-label {
+    font-size: 12px;
+    color: #93c5fd;
+    font-weight: 600;
+  }
+
+  .next-prayer-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .next-prayer-countdown {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fbbf24;
+  }
+
+  .prayer-grid {
+    -webkit-flex: 1;
+    flex: 1;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    -webkit-align-content: stretch;
+    align-content: stretch;
+    margin: -3px;
+  }
+
+  .prayer-item {
+    width: 50%;
+    padding: 3px;
+    display: -webkit-flex;
+    display: flex;
+  }
+
+  .prayer-item-inner {
+    width: 100%;
+    background-color: #0f172a;
+    border: 1px solid #24324a;
+    border-radius: 9px;
+    padding: 6px 10px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+
+  .prayer-item.is-next .prayer-item-inner {
+    background-color: #2a2111;
+    border-color: #d97706;
+  }
+
+  .prayer-item.is-passed .prayer-item-inner {
+    opacity: 0.55;
+  }
+
+  .prayer-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+
+  .prayer-item.is-next .prayer-name {
+    color: #fde68a;
+  }
+
+  .prayer-time {
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .prayer-item.is-next .prayer-time {
+    color: #fbbf24;
+  }
+
+  /* Mutfak Sayaci Karti */
+  .timer-card {
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 0;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+
+  .timer-card.is-ringing {
+    background-color: #450a0a;
+    border-color: #ef4444;
+  }
+
+  .timer-display-btn {
+    width: 100%;
+    -webkit-flex: 1;
+    flex: 1;
+    background-color: #0f172a;
+    border: 2px solid #2b3f63;
+    border-radius: 12px;
+    color: #ffffff;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    cursor: pointer;
+    margin-bottom: 8px;
+    padding: 6px;
+  }
+
+  .timer-display-btn:active {
+    background-color: #1e293b;
+  }
+
+  .timer-card.is-running .timer-display-btn {
+    border-color: #22c55e;
+    background-color: #0b2217;
+  }
+
+  .timer-card.is-ringing .timer-display-btn {
+    border-color: #f87171;
+    background-color: #7f1d1d;
+  }
+
+  .timer-digits {
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 1px;
+  }
+
+  .timer-hint {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+
+  .timer-card.is-running .timer-hint {
+    color: #86efac;
+  }
+
+  .timer-card.is-ringing .timer-hint {
+    color: #fecaca;
+    font-weight: 700;
+  }
+
+  .timer-controls {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .timer-btn {
+    -webkit-flex: 1;
+    flex: 1;
+    background-color: #24344d;
+    border: 1px solid #354a6b;
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-right: 6px;
+    text-align: center;
+  }
+
+  .timer-btn:last-child {
+    margin-right: 0;
+  }
+
+  .timer-btn:active {
+    background-color: #334a6e;
+  }
+
+  .timer-btn-primary {
+    background-color: #1d4ed8;
+    border-color: #2563eb;
+    color: #ffffff;
+  }
+
+  .timer-btn-danger {
+    background-color: #b91c1c;
+    border-color: #dc2626;
+    color: #ffffff;
+  }
+
+  /* Aile Takvimi Karti */
+  .calendar-card {
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .add-form {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: row;
+    flex-direction: row;
+    margin-bottom: 8px;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .form-select, .form-input {
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: #f8fafc;
+    font-size: 14px;
+    padding: 7px 8px;
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  .form-select {
+    width: 96px;
+    margin-right: 5px;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .form-time {
+    width: 68px;
+    margin-right: 5px;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    text-align: center;
+  }
+
+  .form-input {
+    -webkit-flex: 1;
+    flex: 1;
+    min-width: 0;
+    margin-right: 5px;
+  }
+
+  .form-add-btn {
+    background-color: #2563eb;
+    border: 1px solid #3b82f6;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .form-add-btn:active {
+    background-color: #1d4ed8;
+  }
+
+  .scroll-list {
+    -webkit-flex: 1;
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
+    padding-right: 2px;
+  }
+
+  .cal-item {
+    background-color: #0f172a;
+    border: 1px solid #24324a;
+    border-left: 4px solid #3b82f6;
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+
+  .cal-item.is-today {
+    background-color: #17253e;
+    border-color: #3b82f6;
+    border-left-color: #fbbf24;
+  }
+
+  .cal-item.is-done {
+    opacity: 0.5;
+  }
+
+  .cal-item-main {
+    -webkit-flex: 1;
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+    padding-right: 8px;
+  }
+
+  .cal-item-top {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    margin-bottom: 2px;
+  }
+
+  .cal-day-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #93c5fd;
+    background-color: #1e3a5f;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 6px;
+  }
+
+  .cal-item.is-today .cal-day-tag {
+    background-color: #78350f;
+    color: #fde68a;
+  }
+
+  .cal-time-tag {
+    font-size: 12px;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  .cal-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: #f8fafc;
+    word-wrap: break-word;
+  }
+
+  .cal-item.is-done .cal-title {
+    text-decoration: line-through;
+    color: #94a3b8;
+  }
+
+  .del-btn {
+    background-color: transparent;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+    line-height: 24px;
+    text-align: center;
+    cursor: pointer;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .del-btn:active {
+    background-color: #7f1d1d;
+    color: #ffffff;
+    border-color: #ef4444;
+  }
+
+  /* Alisveris Listesi Karti */
+  .shopping-card {
+    -webkit-flex: 1.15;
+    flex: 1.15;
+    margin-bottom: 10px;
+    min-height: 0;
+  }
+
+  .shop-item {
+    background-color: #0f172a;
+    border: 1px solid #24324a;
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+
+  .shop-item-left {
+    -webkit-flex: 1;
+    flex: 1;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    cursor: pointer;
+    min-width: 0;
+    padding-right: 8px;
+  }
+
+  .shop-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid #475569;
+    margin-right: 10px;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .shop-item.is-checked .shop-check {
+    background-color: #16a34a;
+    border-color: #22c55e;
+  }
+
+  .shop-text {
+    font-size: 15px;
+    color: #f8fafc;
+    word-wrap: break-word;
+  }
+
+  .shop-item.is-checked .shop-text {
+    text-decoration: line-through;
+    color: #64748b;
+  }
+
+  /* Faturalar Karti */
+  .bills-card {
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .bill-item {
+    background-color: #0f172a;
+    border: 1px solid #24324a;
+    border-left: 4px solid #38bdf8;
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+
+  .bill-item.is-urgent {
+    background-color: #361318;
+    border-color: #991b1b;
+    border-left-color: #ef4444;
+  }
+
+  .bill-item.is-soon {
+    background-color: #2e210e;
+    border-color: #92400e;
+    border-left-color: #f59e0b;
+  }
+
+  .bill-item.is-paid {
+    opacity: 0.55;
+    border-left-color: #22c55e;
+  }
+
+  .bill-info {
+    -webkit-flex: 1;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .bill-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  .bill-sub {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  .bill-item.is-urgent .bill-sub {
+    color: #fca5a5;
+    font-weight: 600;
+  }
+
+  .bill-item.is-soon .bill-sub {
+    color: #fcd34d;
+    font-weight: 600;
+  }
+
+  .bill-actions {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-flex-shrink: 0;
+    flex-shrink: 0;
+  }
+
+  .bill-day-btn {
+    background-color: #1e293b;
+    border: 1px solid #475569;
+    color: #e2e8f0;
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-right: 5px;
+  }
+
+  .bill-paid-btn {
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .bill-item.is-paid .bill-paid-btn {
+    background-color: #14532d;
+    border-color: #22c55e;
+    color: #86efac;
+  }
+
+  /* Modal (Fatura Gunu Duzenleme) */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.72);
+    z-index: 1000;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+  }
+
+  .modal-backdrop.is-open {
+    display: -webkit-flex;
+    display: flex;
+  }
+
+  .modal-box {
+    width: 340px;
+    background-color: #151f32;
+    border: 1px solid #3b5278;
+    border-radius: 14px;
+    padding: 18px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 12px;
+  }
+
+  .modal-label {
+    display: block;
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+
+  .modal-input {
+    width: 100%;
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 18px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    outline: none;
+  }
+
+  .modal-btns {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: flex-end;
+    justify-content: flex-end;
+  }
+
+  .modal-btn {
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid #334155;
+    background-color: #24344d;
+    color: #e2e8f0;
+    margin-left: 8px;
+  }
+
+  .modal-btn-save {
+    background-color: #2563eb;
+    border-color: #3b82f6;
+    color: #ffffff;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+    padding: 18px 8px;
+  }
+
+  /* iPad mini 1024x768 ve daha kucuk yatay ekranlar icin sıkılastirma */
+  @media screen and (max-width: 1100px), screen and (max-height: 780px) {
+    .dashboard {
+      padding: 8px;
+    }
+    .top-bar {
+      height: 108px;
+      margin-bottom: 8px;
+    }
+    .clock-hm {
+      font-size: 58px;
+    }
+    .clock-sec {
+      font-size: 22px;
+    }
+    .date-day {
+      font-size: 21px;
+    }
+    .date-full {
+      font-size: 15px;
+    }
+    .weather-temp {
+      font-size: 38px;
+    }
+    .weather-icon {
+      width: 48px;
+      height: 48px;
+    }
+    .card {
+      padding: 9px 11px;
+    }
+    .timer-digits {
+      font-size: 38px;
+    }
+    .prayer-time {
+      font-size: 15px;
+    }
+    .prayer-name {
+      font-size: 13px;
+    }
+    .next-prayer-countdown {
+      font-size: 19px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="dashboard">
+  <!-- UST BANT: SAAT, TARIH, HAVA DURUMU -->
+  <div class="top-bar">
+    <div class="card clock-card">
+      <div class="clock-time-wrap">
+        <div class="clock-hm" id="clock-hm">--:--</div>
+        <div class="clock-sec" id="clock-sec">00</div>
+      </div>
+      <div class="date-wrap">
+        <div class="date-day" id="date-day">---</div>
+        <div class="date-full" id="date-full">-- --- ----</div>
+      </div>
+    </div>
+
+    <div class="card weather-card">
+      <div class="weather-left">
+        <div class="weather-icon" id="weather-icon"></div>
+        <div>
+          <div class="weather-temp" id="weather-temp">--&deg;</div>
+          <div class="weather-desc" id="weather-desc">Yükleniyor...</div>
+        </div>
+      </div>
+      <div class="weather-right">
+        <div class="weather-city">İstanbul</div>
+        <div class="weather-meta" id="weather-meta">En düşük --° / En yüksek --°</div>
+        <div class="weather-status-row">
+          <span class="weather-updated" id="weather-updated">Bağlanıyor...</span>
+          <button type="button" class="icon-btn" id="btn-refresh-weather" title="Hava durumunu yenile">Yenile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANA 3 SUTUN -->
+  <div class="main-area">
+
+    <!-- SOL SUTUN: EZAN VAKITLERI + 15 DK SAYAC -->
+    <div class="col-left">
+      <div class="card prayer-card">
+        <div class="card-header">
+          <div class="card-title">Ezan Vakitleri</div>
+          <div>
+            <span class="badge badge-amber" id="prayer-source">Hesaplanıyor</span>
+            <button type="button" class="icon-btn" id="btn-refresh-prayer" style="margin-left:4px;">Yenile</button>
+          </div>
+        </div>
+
+        <div class="next-prayer-box">
+          <div>
+            <div class="next-prayer-label">Sıradaki Vakit</div>
+            <div class="next-prayer-name" id="next-prayer-name">---</div>
+          </div>
+          <div class="next-prayer-countdown" id="next-prayer-countdown">--:--:--</div>
+        </div>
+
+        <div class="prayer-grid" id="prayer-grid"></div>
+      </div>
+
+      <div class="card timer-card" id="timer-card">
+        <div class="card-header">
+          <div class="card-title">Mutfak Sayacı</div>
+          <button type="button" class="icon-btn" id="btn-test-sound">Ses Test</button>
+        </div>
+
+        <button type="button" class="timer-display-btn" id="btn-timer-main">
+          <div class="timer-digits" id="timer-digits">15:00</div>
+          <div class="timer-hint" id="timer-hint">Başlatmak için dokun</div>
+        </button>
+
+        <div class="timer-controls">
+          <button type="button" class="timer-btn timer-btn-primary" id="btn-timer-toggle">Başlat</button>
+          <button type="button" class="timer-btn" id="btn-timer-plus">+5 dk</button>
+          <button type="button" class="timer-btn" id="btn-timer-reset">Sıfırla</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORTA SUTUN: AILE TAKVIMI -->
+    <div class="col-mid">
+      <div class="card calendar-card">
+        <div class="card-header">
+          <div class="card-title">Aile Takvimi (Bu Hafta)</div>
+          <button type="button" class="icon-btn" id="btn-reset-calendar" title="Dosyadaki varsayılan listeyi geri yükle">Varsayılan</button>
+        </div>
+
+        <div class="add-form">
+          <select class="form-select" id="cal-day-input">
+            <option value="Pazartesi">Pazartesi</option>
+            <option value="Salı">Salı</option>
+            <option value="Çarşamba">Çarşamba</option>
+            <option value="Perşembe">Perşembe</option>
+            <option value="Cuma">Cuma</option>
+            <option value="Cumartesi">Cumartesi</option>
+            <option value="Pazar">Pazar</option>
+          </select>
+          <input type="text" class="form-input form-time" id="cal-time-input" placeholder="Saat" maxlength="5">
+          <input type="text" class="form-input" id="cal-title-input" placeholder="Yeni iş ekle...">
+          <button type="button" class="form-add-btn" id="btn-add-cal">+</button>
+        </div>
+
+        <div class="scroll-list" id="calendar-list"></div>
+      </div>
+    </div>
+
+    <!-- SAG SUTUN: ALISVERIS LISTESI + FATURALAR -->
+    <div class="col-right">
+      <div class="card shopping-card">
+        <div class="card-header">
+          <div class="card-title">Alışveriş Listesi</div>
+          <button type="button" class="icon-btn" id="btn-clear-shop">Alınanları Sil</button>
+        </div>
+
+        <div class="add-form">
+          <input type="text" class="form-input" id="shop-input" placeholder="Ürün ekle (ör. Süt, Ekmek)...">
+          <button type="button" class="form-add-btn" id="btn-add-shop">+</button>
+        </div>
+
+        <div class="scroll-list" id="shopping-list"></div>
+      </div>
+
+      <div class="card bills-card">
+        <div class="card-header">
+          <div class="card-title">Faturalar</div>
+          <span class="badge">Güne tıkla &amp; düzenle</span>
+        </div>
+
+        <div class="scroll-list" id="bills-list"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FATURA GUNU DUZENLEME MODALI -->
+<div class="modal-backdrop" id="bill-modal">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-bill-title">Fatura Son Ödeme Günü</div>
+    <label class="modal-label" for="modal-bill-day">Her ayın kaçıncı günü? (1 - 31)</label>
+    <input type="number" id="modal-bill-day" class="modal-input" min="1" max="31" placeholder="Örn: 15">
+    <div class="modal-btns">
+      <button type="button" class="modal-btn" id="btn-modal-cancel">İptal</button>
+      <button type="button" class="modal-btn modal-btn-save" id="btn-modal-save">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   KOLAY DUZENLEME ALANI (GitHub'dan acip bu listeyi istediginiz gibi degistirin)
+   Not: Ekrandan ekleme/cikarma da yapabilirsiniz. Dosyayi guncelledikten sonra
+   takvimdeki "Varsayilan" butonuna basarsaniz asagidaki liste yuklenir.
+   ============================================================================ */
+var DEFAULT_FAMILY_EVENTS = [
+  { id: 1, day: 'Pazartesi', time: '09:30', title: 'Aile sağlığı merkezi kontrolü', done: false },
+  { id: 2, day: 'Salı',      time: '18:00', title: 'Pazar alışverişi & manav',       done: false },
+  { id: 3, day: 'Çarşamba',  time: '14:00', title: 'Kargo teslimatı bekleniyor',     done: false },
+  { id: 4, day: 'Perşembe',  time: '19:30', title: 'Akşam yemeği misafirleri',       done: false },
+  { id: 5, day: 'Cuma',      time: '16:00', title: 'Haftalık mutfak düzeni',         done: false },
+  { id: 6, day: 'Cumartesi', time: '11:00', title: 'Aile kahvaltısı',                done: false },
+  { id: 7, day: 'Pazar',     time: '15:00', title: 'Hafta içi yemek hazırlığı',      done: false }
+];
+
+var DEFAULT_SHOPPING_LIST = [
+  { id: 101, text: 'Süt',     checked: false },
+  { id: 102, text: 'Ekmek',   checked: false },
+  { id: 103, text: 'Yumurta', checked: false },
+  { id: 104, text: 'Domates', checked: false }
+];
+
+/* Faturalar: dueDay = ayin kaci (1-31 arasi, ekrandan da dokunup degistirebilirsiniz) */
+var DEFAULT_BILLS = [
+  { id: 'elektrik',  name: 'Elektrik',  dueDay: 18, paidMonth: '' },
+  { id: 'dogalgaz',  name: 'Doğalgaz',  dueDay: 22, paidMonth: '' },
+  { id: 'su',        name: 'Su',        dueDay: 25, paidMonth: '' },
+  { id: 'internet',  name: 'İnternet',  dueDay: 16, paidMonth: '' }
+];
+
+/* ============================================================================
+   iOS 9.3.5 (Safari 9 / ES5) TAM UYUMLU UYGULAMA KODU
+   ============================================================================ */
+(function () {
+  'use strict';
+
+  var DAYS_TR = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  var WEEK_ORDER = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+  var MONTHS_TR = [
+    'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+    'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
+  ];
+
+  var STORAGE_KEYS = {
+    calendar: 'ev_ekrani_takvim_v1',
+    shopping: 'ev_ekrani_alisveris_v1',
+    bills: 'ev_ekrani_faturalar_v1'
+  };
+
+  /* Yardimci Fonksiyonlar (ES5) */
+  function pad2(n) {
+    return (n < 10 ? '0' : '') + n;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function cloneArray(arr) {
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var item = arr[i];
+      var copy = {};
+      for (var k in item) {
+        if (item.hasOwnProperty(k)) {
+          copy[k] = item[k];
+        }
+      }
+      out.push(copy);
+    }
+    return out;
+  }
+
+  function loadStorage(key, fallback) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.length !== undefined) {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    return cloneArray(fallback);
+  }
+
+  function saveStorage(key, data) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function xhrGetJson(url, timeoutMs, onSuccess, onError) {
+    try {
+      var xhr = new XMLHttpRequest();
+      var done = false;
+      var timer = setTimeout(function () {
+        if (!done) {
+          done = true;
+          try { xhr.abort(); } catch (e) {}
+          onError('Zaman aşımı');
+        }
+      }, timeoutMs || 10000);
+
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && !done) {
+          done = true;
+          clearTimeout(timer);
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              var json = JSON.parse(xhr.responseText);
+              onSuccess(json);
+            } catch (parseErr) {
+              onError('Veri okunamadı');
+            }
+          } else {
+            onError('HTTP ' + xhr.status);
+          }
+        }
+      };
+
+      xhr.onerror = function () {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          onError('Bağlantı hatası');
+        }
+      };
+
+      xhr.open('GET', url, true);
+      xhr.send();
+    } catch (e) {
+      onError('İstek hatası');
+    }
+  }
+
+  /* ==========================================================================
+     1. SAAT VE TURKCE TARIH
+     ========================================================================== */
+  var lastRenderedDayKey = '';
+
+  function updateClock() {
+    var now = new Date();
+    var h = pad2(now.getHours());
+    var m = pad2(now.getMinutes());
+    var s = pad2(now.getSeconds());
+
+    document.getElementById('clock-hm').innerHTML = h + ':' + m;
+    document.getElementById('clock-sec').innerHTML = s;
+
+    var dayName = DAYS_TR[now.getDay()];
+    var fullDate = now.getDate() + ' ' + MONTHS_TR[now.getMonth()] + ' ' + now.getFullYear();
+
+    document.getElementById('date-day').innerHTML = dayName;
+    document.getElementById('date-full').innerHTML = fullDate;
+
+    var dayKey = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+    if (dayKey !== lastRenderedDayKey) {
+      lastRenderedDayKey = dayKey;
+      /* Gun degistiginde takvimi, faturalari ve ezan vakitlerini tazele */
+      setDefaultCalendarDaySelect(dayName);
+      renderCalendar();
+      renderBills();
+      fetchPrayerTimes();
+    }
+
+    updatePrayerCountdown(now);
+  }
+
+  function setDefaultCalendarDaySelect(dayName) {
+    var sel = document.getElementById('cal-day-input');
+    if (sel) {
+      sel.value = dayName;
+    }
+  }
+
+  /* ==========================================================================
+     2. ISTANBUL HAVA DURUMU (XMLHttpRequest + Coklu Yedek API)
+     ========================================================================== */
+  function getWmoInfo(code) {
+    var map = {
+      0:  { text: 'Açık',             icon: 'sun' },
+      1:  { text: 'Az Bulutlu',       icon: 'partly' },
+      2:  { text: 'Parçalı Bulutlu',  icon: 'partly' },
+      3:  { text: 'Kapalı',           icon: 'cloud' },
+      45: { text: 'Sisli',            icon: 'fog' },
+      48: { text: 'Kırağılı Sis',     icon: 'fog' },
+      51: { text: 'Hafif Çiseleme',   icon: 'rain' },
+      53: { text: 'Çiseleme',         icon: 'rain' },
+      55: { text: 'Yoğun Çiseleme',   icon: 'rain' },
+      61: { text: 'Hafif Yağmur',     icon: 'rain' },
+      63: { text: 'Yağmurlu',         icon: 'rain' },
+      65: { text: 'Şiddetli Yağmur',  icon: 'rain' },
+      71: { text: 'Hafif Kar',        icon: 'snow' },
+      73: { text: 'Kar Yağışlı',      icon: 'snow' },
+      75: { text: 'Yoğun Kar',        icon: 'snow' },
+      80: { text: 'Sağanak',          icon: 'rain' },
+      81: { text: 'Orta Sağanak',     icon: 'rain' },
+      82: { text: 'Kuvvetli Sağanak', icon: 'rain' },
+      95: { text: 'Gök Gürültülü',    icon: 'storm' },
+      96: { text: 'Dolu & Fırtına',   icon: 'storm' },
+      99: { text: 'Şiddetli Fırtına', icon: 'storm' }
+    };
+    return map[code] || { text: 'Parçalı Bulutlu', icon: 'partly' };
+  }
+
+  function renderWeatherSvg(kind) {
+    if (kind === 'sun') {
+      return '<svg viewBox="0 0 64 64" width="100%" height="100%">' +
+        '<circle cx="32" cy="32" r="14" fill="#fbbf24"/>' +
+        '<g stroke="#fbbf24" stroke-width="4" stroke-linecap="round">' +
+        '<line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/>' +
+        '<line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/>' +
+        '<line x1="13" y1="13" x2="18" y2="18"/><line x1="46" y1="46" x2="51" y2="51"/>' +
+        '<line x1="51" y1="13" x2="46" y2="18"/><line x1="18" y1="46" x2="13" y2="51"/>' +
+        '</g></svg>';
+    }
+    if (kind === 'rain' || kind === 'storm') {
+      return '<svg viewBox="0 0 64 64" width="100%" height="100%">' +
+        '<path d="M18 38h28a10 10 0 0 0 2-19.8A14 14 0 0 0 21 16a11 11 0 0 0-3 22z" fill="#94a3b8"/>' +
+        '<g stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round">' +
+        '<line x1="22" y1="44" x2="19" y2="54"/><line x1="32" y1="44" x2="29" y2="54"/>' +
+        '<line x1="42" y1="44" x2="39" y2="54"/></g></svg>';
+    }
+    if (kind === 'snow') {
+      return '<svg viewBox="0 0 64 64" width="100%" height="100%">' +
+        '<path d="M18 38h28a10 10 0 0 0 2-19.8A14 14 0 0 0 21 16a11 11 0 0 0-3 22z" fill="#cbd5e1"/>' +
+        '<g fill="#e0f2fe"><circle cx="22" cy="48" r="3"/><circle cx="32" cy="52" r="3"/><circle cx="42" cy="48" r="3"/></g></svg>';
+    }
+    if (kind === 'cloud' || kind === 'fog') {
+      return '<svg viewBox="0 0 64 64" width="100%" height="100%">' +
+        '<path d="M16 44h32a10 10 0 0 0 2-19.8A14 14 0 0 0 22 22a11 11 0 0 0-6 22z" fill="#94a3b8"/></svg>';
+    }
+    return '<svg viewBox="0 0 64 64" width="100%" height="100%">' +
+      '<circle cx="24" cy="24" r="11" fill="#fbbf24"/>' +
+      '<path d="M20 46h26a9 9 0 0 0 2-17.8A12 12 0 0 0 25 27a10 10 0 0 0-5 19z" fill="#cbd5e1"/></svg>';
+  }
+
+  function applyWeatherUI(temp, desc, iconKind, minT, maxT, wind) {
+    document.getElementById('weather-temp').innerHTML = Math.round(temp) + '&deg;';
+    document.getElementById('weather-desc').innerHTML = escapeHtml(desc);
+    document.getElementById('weather-icon').innerHTML = renderWeatherSvg(iconKind);
+
+    var metaParts = [];
+    if (minT !== null && maxT !== null) {
+      metaParts.push(Math.round(minT) + '&deg; / ' + Math.round(maxT) + '&deg;');
+    }
+    if (wind !== null) {
+      metaParts.push('Rüzgar ' + Math.round(wind) + ' km/s');
+    }
+    document.getElementById('weather-meta').innerHTML = metaParts.join(' &bull; ');
+
+    var now = new Date();
+    document.getElementById('weather-updated').innerHTML = 'Güncel ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+  }
+
+  function fetchWeather() {
+    document.getElementById('weather-updated').innerHTML = 'Güncelleniyor...';
+    /* 1. Kaynak: Open-Meteo (ucretsiz, anahtarsiz, CORS acik) */
+    var url1 = 'https://api.open-meteo.com/v1/forecast?latitude=41.0082&longitude=28.9784&current_weather=true&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=Europe%2FIstanbul';
+    xhrGetJson(url1, 10000, function (data) {
+      if (data && data.current_weather) {
+        var cw = data.current_weather;
+        var info = getWmoInfo(cw.weathercode);
+        var minT = (data.daily && data.daily.temperature_2m_min) ? data.daily.temperature_2m_min[0] : null;
+        var maxT = (data.daily && data.daily.temperature_2m_max) ? data.daily.temperature_2m_max[0] : null;
+        applyWeatherUI(cw.temperature, info.text, info.icon, minT, maxT, cw.windspeed);
+      } else {
+        fetchWeatherFallback();
+      }
+    }, function () {
+      fetchWeatherFallback();
+    });
+  }
+
+  function fetchWeatherFallback() {
+    /* 2. Kaynak: wttr.in JSON */
+    var url2 = 'https://wttr.in/Istanbul?format=j1&lang=tr';
+    xhrGetJson(url2, 10000, function (data) {
+      if (data && data.current_condition && data.current_condition[0]) {
+        var cur = data.current_condition[0];
+        var temp = parseFloat(cur.temp_C);
+        var desc = (cur.lang_tr && cur.lang_tr[0] && cur.lang_tr[0].value) ? cur.lang_tr[0].value : (cur.weatherDesc && cur.weatherDesc[0] ? cur.weatherDesc[0].value : 'Hava Durumu');
+        var wind = parseFloat(cur.windspeedKmph);
+        var minT = (data.weather && data.weather[0]) ? parseFloat(data.weather[0].mintempC) : null;
+        var maxT = (data.weather && data.weather[0]) ? parseFloat(data.weather[0].maxtempC) : null;
+        var iconKind = 'partly';
+        var lower = desc.toLowerCase();
+        if (lower.indexOf('yağmur') !== -1 || lower.indexOf('sağanak') !== -1) iconKind = 'rain';
+        else if (lower.indexOf('kar') !== -1) iconKind = 'snow';
+        else if (lower.indexOf('açık') !== -1 || lower.indexOf('güneş') !== -1) iconKind = 'sun';
+        else if (lower.indexOf('kapalı') !== -1 || lower.indexOf('sis') !== -1) iconKind = 'cloud';
+        applyWeatherUI(temp, desc, iconKind, minT, maxT, wind);
+      } else {
+        showWeatherError();
+      }
+    }, function () {
+      showWeatherError();
+    });
+  }
+
+  function showWeatherError() {
+    document.getElementById('weather-icon').innerHTML = renderWeatherSvg('cloud');
+    document.getElementById('weather-desc').innerHTML = 'Bağlantı sağlanamadı';
+    document.getElementById('weather-meta').innerHTML = 'iOS 9 için ISRG Root X1 sertifikası gerekebilir';
+    document.getElementById('weather-updated').innerHTML = 'Hata';
+  }
+
+  /* ==========================================================================
+     3. ISTANBUL EZAN VAKITLERI (Aladhan Diyanet API + Yerel Astronomik Yedek)
+     ========================================================================== */
+  var currentPrayerTimes = null; /* { Imsak:'06:40', Gunes:'08:15', ... } */
+
+  var PRAYER_LIST_META = [
+    { key: 'Imsak',  label: 'İmsak' },
+    { key: 'Gunes',  label: 'Güneş' },
+    { key: 'Ogle',   label: 'Öğle' },
+    { key: 'Ikindi', label: 'İkindi' },
+    { key: 'Aksam',  label: 'Akşam' },
+    { key: 'Yatsi',  label: 'Yatsı' }
+  ];
+
+  /* Yerel Diyanet Istanbul hesaplayici (internet veya SSL engeli olsa bile calisir) */
+  function dtr(d) { return (d * Math.PI) / 180.0; }
+  function rtd(r) { return (r * 180.0) / Math.PI; }
+  function fixAngle(a) { return a - 360.0 * Math.floor(a / 360.0); }
+  function fixHour(a) { return a - 24.0 * Math.floor(a / 24.0); }
+
+  function calcIstanbulPrayersLocal(dateObj) {
+    var y = dateObj.getFullYear();
+    var m = dateObj.getMonth() + 1;
+    var d = dateObj.getDate();
+    if (m <= 2) { y -= 1; m += 12; }
+    var A = Math.floor(y / 100);
+    var B = 2 - A + Math.floor(A / 4);
+    var jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+
+    var lat = 41.0082;
+    var lng = 28.9784;
+    var tz = 3;
+
+    var D = jd - 2451545.0 + 0.5 - (lng / 360.0);
+    var g = fixAngle(357.529 + 0.98560028 * D);
+    var q = fixAngle(280.459 + 0.98564736 * D);
+    var L = fixAngle(q + 1.915 * Math.sin(dtr(g)) + 0.020 * Math.sin(dtr(2 * g)));
+    var e = 23.439 - 0.00000036 * D;
+    var RA = rtd(Math.atan2(Math.cos(dtr(e)) * Math.sin(dtr(L)), Math.cos(dtr(L)))) / 15.0;
+    var decl = rtd(Math.asin(Math.sin(dtr(e)) * Math.sin(dtr(L))));
+    var eqt = q / 15.0 - fixHour(RA);
+
+    var midDay = fixHour(12 - eqt) + tz - (lng / 15.0);
+
+    function sunAngleTime(angle) {
+      var num = -Math.sin(dtr(angle)) - Math.sin(dtr(decl)) * Math.sin(dtr(lat));
+      var den = Math.cos(dtr(decl)) * Math.cos(dtr(lat));
+      var cosH = num / den;
+      if (cosH > 1) cosH = 1;
+      if (cosH < -1) cosH = -1;
+      return rtd(Math.acos(cosH)) / 15.0;
+    }
+
+    var fajrT   = midDay - sunAngleTime(18.0);
+    var sunT    = midDay - sunAngleTime(0.833) - (6 / 60); /* Diyanet temkin */
+    var dhuhrT  = midDay + (5 / 60);                       /* Diyanet temkin */
+
+    var asrAngle = -rtd(Math.atan(1.0 / (1.0 + Math.tan(dtr(Math.abs(lat - decl))))));
+    var asrT    = midDay + sunAngleTime(asrAngle) + (4 / 60);
+
+    var maghribT = midDay + sunAngleTime(0.833) + (7 / 60); /* Diyanet temkin */
+    var ishaT    = midDay + sunAngleTime(17.0);
+
+    function fmtHours(hr) {
+      var totalMin = Math.round(fixHour(hr) * 60);
+      var hh = Math.floor(totalMin / 60) % 24;
+      var mm = totalMin % 60;
+      return pad2(hh) + ':' + pad2(mm);
+    }
+
+    return {
+      Imsak:  fmtHours(fajrT),
+      Gunes:  fmtHours(sunT),
+      Ogle:   fmtHours(dhuhrT),
+      Ikindi: fmtHours(asrT),
+      Aksam:  fmtHours(maghribT),
+      Yatsi:  fmtHours(ishaT)
+    };
+  }
+
+  function cleanTimeStr(str) {
+    if (!str) return '--:--';
+    var m = String(str).match(/(\d{1,2}):(\d{2})/);
+    if (!m) return '--:--';
+    return pad2(parseInt(m[1], 10)) + ':' + m[2];
+  }
+
+  function fetchPrayerTimes() {
+    var now = new Date();
+    /* Once yerel hesap ile ekrani aninda doldur ki bos kalmasin */
+    if (!currentPrayerTimes) {
+      currentPrayerTimes = calcIstanbulPrayersLocal(now);
+      document.getElementById('prayer-source').innerHTML = 'Yerel Hesap';
+      renderPrayerGrid(now);
+    }
+
+    /* Diyanet yontemi (method=13) ile Aladhan API'den canli veri cek */
+    var dateParam = pad2(now.getDate()) + '-' + pad2(now.getMonth() + 1) + '-' + now.getFullYear();
+    var url = 'https://api.aladhan.com/v1/timingsByCity/' + dateParam + '?city=Istanbul&country=Turkey&method=13';
+    xhrGetJson(url, 10000, function (resp) {
+      if (resp && resp.data && resp.data.timings) {
+        var t = resp.data.timings;
+        currentPrayerTimes = {
+          Imsak:  cleanTimeStr(t.Fajr),
+          Gunes:  cleanTimeStr(t.Sunrise),
+          Ogle:   cleanTimeStr(t.Dhuhr),
+          Ikindi: cleanTimeStr(t.Asr),
+          Aksam:  cleanTimeStr(t.Maghrib),
+          Yatsi:  cleanTimeStr(t.Isha)
+        };
+        document.getElementById('prayer-source').innerHTML = 'Diyanet API';
+        document.getElementById('prayer-source').className = 'badge badge-green';
+        renderPrayerGrid(new Date());
+      }
+    }, function () {
+      /* API basarisizsa yerel hesap zaten aktif */
+      currentPrayerTimes = calcIstanbulPrayersLocal(new Date());
+      document.getElementById('prayer-source').innerHTML = 'Yerel Hesap';
+      document.getElementById('prayer-source').className = 'badge badge-amber';
+      renderPrayerGrid(new Date());
+    });
+  }
+
+  function timeStrToSeconds(hmStr) {
+    var parts = hmStr.split(':');
+    return parseInt(parts[0], 10) * 3600 + parseInt(parts[1], 10) * 60;
+  }
+
+  function getNextPrayerInfo(now) {
+    if (!currentPrayerTimes) return null;
+    var nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+    for (var i = 0; i < PRAYER_LIST_META.length; i++) {
+      var item = PRAYER_LIST_META[i];
+      var pSec = timeStrToSeconds(currentPrayerTimes[item.key]);
+      if (pSec > nowSec) {
+        return {
+          key: item.key,
+          label: item.label,
+          diffSec: pSec - nowSec
+        };
+      }
+    }
+
+    /* Yatsidan sonra -> yarinki Imsak */
+    var imsakSec = timeStrToSeconds(currentPrayerTimes.Imsak);
+    return {
+      key: 'Imsak',
+      label: 'İmsak (Yarın)',
+      diffSec: (86400 - nowSec) + imsakSec
+    };
+  }
+
+  var lastHighlightedPrayerKey = '';
+
+  function renderPrayerGrid(now) {
+    if (!currentPrayerTimes) return;
+    var nextInfo = getNextPrayerInfo(now);
+    var nextKey = nextInfo ? nextInfo.key : '';
+    var nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    lastHighlightedPrayerKey = nextKey;
+
+    var html = '';
+    for (var i = 0; i < PRAYER_LIST_META.length; i++) {
+      var item = PRAYER_LIST_META[i];
+      var tStr = currentPrayerTimes[item.key];
+      var pSec = timeStrToSeconds(tStr);
+      var cls = 'prayer-item';
+      if (item.key === nextKey && nextInfo.label.indexOf('Yarın') === -1) {
+        cls += ' is-next';
+      } else if (pSec <= nowSec) {
+        cls += ' is-passed';
+      }
+      html += '<div class="' + cls + '">' +
+        '<div class="prayer-item-inner">' +
+        '<span class="prayer-name">' + item.label + '</span>' +
+        '<span class="prayer-time">' + tStr + '</span>' +
+        '</div></div>';
+    }
+    document.getElementById('prayer-grid').innerHTML = html;
+  }
+
+  function updatePrayerCountdown(now) {
+    if (!currentPrayerTimes) return;
+    var nextInfo = getNextPrayerInfo(now);
+    if (!nextInfo) return;
+
+    if (nextInfo.key !== lastHighlightedPrayerKey) {
+      renderPrayerGrid(now);
+    }
+
+    var diff = nextInfo.diffSec;
+    var hh = Math.floor(diff / 3600);
+    var mm = Math.floor((diff % 3600) / 60);
+    var ss = diff % 60;
+
+    document.getElementById('next-prayer-name').innerHTML = nextInfo.label;
+    document.getElementById('next-prayer-countdown').innerHTML = pad2(hh) + ':' + pad2(mm) + ':' + pad2(ss);
+  }
+
+  /* ==========================================================================
+     4. AILE TAKVIMI (BU HAFTA)
+     ========================================================================== */
+  var familyEvents = loadStorage(STORAGE_KEYS.calendar, DEFAULT_FAMILY_EVENTS);
+
+  function renderCalendar() {
+    var todayName = DAYS_TR[(new Date()).getDay()];
+    var sorted = cloneArray(familyEvents);
+
+    sorted.sort(function (a, b) {
+      var da = WEEK_ORDER.indexOf(a.day);
+      var db = WEEK_ORDER.indexOf(b.day);
+      if (da === -1) da = 99;
+      if (db === -1) db = 99;
+      if (da !== db) return da - db;
+      return String(a.time || '').localeCompare(String(b.time || ''));
+    });
+
+    var container = document.getElementById('calendar-list');
+    if (sorted.length === 0) {
+      container.innerHTML = '<div class="empty-state">Bu hafta için kayıtlı iş yok. Yukarıdan ekleyebilirsiniz.</div>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < sorted.length; i++) {
+      var ev = sorted[i];
+      var cls = 'cal-item';
+      if (ev.day === todayName) cls += ' is-today';
+      if (ev.done) cls += ' is-done';
+      var dayLabel = (ev.day === todayName) ? ('BUGÜN • ' + ev.day) : ev.day;
+      html += '<div class="' + cls + '" data-id="' + ev.id + '">' +
+        '<div class="cal-item-main" data-action="toggle-cal" data-id="' + ev.id + '">' +
+          '<div class="cal-item-top">' +
+            '<span class="cal-day-tag">' + escapeHtml(dayLabel) + '</span>' +
+            (ev.time ? '<span class="cal-time-tag">' + escapeHtml(ev.time) + '</span>' : '') +
+          '</div>' +
+          '<div class="cal-title">' + escapeHtml(ev.title) + '</div>' +
+        '</div>' +
+        '<button type="button" class="del-btn" data-action="del-cal" data-id="' + ev.id + '" title="Sil">&times;</button>' +
+      '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function addCalendarEvent() {
+    var dayEl = document.getElementById('cal-day-input');
+    var timeEl = document.getElementById('cal-time-input');
+    var titleEl = document.getElementById('cal-title-input');
+    var title = titleEl.value.replace(/^\s+|\s+$/g, '');
+    if (!title) return;
+
+    var timeVal = timeEl.value.replace(/^\s+|\s+$/g, '');
+    familyEvents.push({
+      id: (new Date()).getTime(),
+      day: dayEl.value,
+      time: timeVal,
+      title: title,
+      done: false
+    });
+    saveStorage(STORAGE_KEYS.calendar, familyEvents);
+    titleEl.value = '';
+    timeEl.value = '';
+    renderCalendar();
+  }
+
+  /* ==========================================================================
+     5. ALISVERIS LISTESI (DOKUNUNCA USTU CIZILIR, LOCALSTORAGE KALICI)
+     ========================================================================== */
+  var shoppingItems = loadStorage(STORAGE_KEYS.shopping, DEFAULT_SHOPPING_LIST);
+
+  function renderShopping() {
+    var container = document.getElementById('shopping-list');
+    if (shoppingItems.length === 0) {
+      container.innerHTML = '<div class="empty-state">Alışveriş listesi boş.</div>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < shoppingItems.length; i++) {
+      var it = shoppingItems[i];
+      var cls = 'shop-item' + (it.checked ? ' is-checked' : '');
+      html += '<div class="' + cls + '">' +
+        '<div class="shop-item-left" data-action="toggle-shop" data-id="' + it.id + '">' +
+          '<div class="shop-check">' + (it.checked ? '&#10003;' : '') + '</div>' +
+          '<div class="shop-text">' + escapeHtml(it.text) + '</div>' +
+        '</div>' +
+        '<button type="button" class="del-btn" data-action="del-shop" data-id="' + it.id + '" title="Sil">&times;</button>' +
+      '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function addShoppingItem() {
+    var input = document.getElementById('shop-input');
+    var val = input.value.replace(/^\s+|\s+$/g, '');
+    if (!val) return;
+    shoppingItems.unshift({
+      id: (new Date()).getTime(),
+      text: val,
+      checked: false
+    });
+    saveStorage(STORAGE_KEYS.shopping, shoppingItems);
+    input.value = '';
+    renderShopping();
+  }
+
+  /* ==========================================================================
+     6. MUTFAK SAYACI (15 DAKIKA + WEB AUDIO API SESLI ALARM - iOS 9 UYUMLU)
+     ========================================================================== */
+  var DEFAULT_TIMER_SEC = 15 * 60;
+  var timerRemainingSec = DEFAULT_TIMER_SEC;
+  var timerRunning = false;
+  var timerRinging = false;
+  var timerEndTs = 0;
+  var timerInterval = null;
+  var alarmLoopInterval = null;
+  var audioCtx = null;
+
+  function unlockAudio() {
+    try {
+      var AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return;
+      if (!audioCtx) {
+        audioCtx = new AudioCtor();
+      }
+      if (audioCtx.state === 'suspended' && audioCtx.resume) {
+        audioCtx.resume();
+      }
+      /* iOS 9.3.5 icin sessiz kisa buffer ile ses motorunu uyandir */
+      var buffer = audioCtx.createBuffer(1, 1, 22050);
+      var source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(audioCtx.destination);
+      if (source.start) source.start(0);
+      else if (source.noteOn) source.noteOn(0);
+    } catch (e) {}
+  }
+
+  function playChimeOnce() {
+    try {
+      var AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return;
+      if (!audioCtx) audioCtx = new AudioCtor();
+      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+
+      var notes = [880, 1108.73, 1318.51, 1760];
+      var now = audioCtx.currentTime;
+
+      for (var i = 0; i < notes.length; i++) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = notes[i];
+
+        var t0 = now + i * 0.16;
+        gain.gain.setValueAtTime(0.001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.45, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.32);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.34);
+      }
+    } catch (e) {}
+  }
+
+  function startAlarmRing() {
+    timerRinging = true;
+    playChimeOnce();
+    var count = 0;
+    if (alarmLoopInterval) clearInterval(alarmLoopInterval);
+    alarmLoopInterval = setInterval(function () {
+      count++;
+      if (count >= 6 || !timerRinging) {
+        clearInterval(alarmLoopInterval);
+        alarmLoopInterval = null;
+        return;
+      }
+      playChimeOnce();
+    }, 1400);
+    renderTimer();
+  }
+
+  function stopAlarmRing() {
+    timerRinging = false;
+    if (alarmLoopInterval) {
+      clearInterval(alarmLoopInterval);
+      alarmLoopInterval = null;
+    }
+  }
+
+  function renderTimer() {
+    var mm = Math.floor(timerRemainingSec / 60);
+    var ss = timerRemainingSec % 60;
+    document.getElementById('timer-digits').innerHTML = pad2(mm) + ':' + pad2(ss);
+
+    var card = document.getElementById('timer-card');
+    var hint = document.getElementById('timer-hint');
+    var toggleBtn = document.getElementById('btn-timer-toggle');
+
+    if (timerRinging) {
+      card.className = 'card timer-card is-ringing';
+      hint.innerHTML = 'SÜRE DOLDU! Durdurmak için dokun';
+      toggleBtn.innerHTML = 'Durdur';
+      toggleBtn.className = 'timer-btn timer-btn-danger';
+    } else if (timerRunning) {
+      card.className = 'card timer-card is-running';
+      hint.innerHTML = 'Duraklatmak için dokun';
+      toggleBtn.innerHTML = 'Duraklat';
+      toggleBtn.className = 'timer-btn timer-btn-danger';
+    } else {
+      card.className = 'card timer-card';
+      hint.innerHTML = (timerRemainingSec === DEFAULT_TIMER_SEC) ? '15 dk başlatmak için dokun' : 'Devam etmek için dokun';
+      toggleBtn.innerHTML = (timerRemainingSec === DEFAULT_TIMER_SEC) ? 'Başlat' : 'Devam Et';
+      toggleBtn.className = 'timer-btn timer-btn-primary';
+    }
+  }
+
+  function tickTimer() {
+    var left = Math.ceil((timerEndTs - (new Date()).getTime()) / 1000);
+    if (left <= 0) {
+      timerRemainingSec = 0;
+      timerRunning = false;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      startAlarmRing();
+    } else {
+      timerRemainingSec = left;
+      renderTimer();
+    }
+  }
+
+  function toggleTimer() {
+    unlockAudio();
+    if (timerRinging) {
+      resetTimer();
+      return;
+    }
+    if (timerRunning) {
+      timerRunning = false;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      renderTimer();
+    } else {
+      if (timerRemainingSec <= 0) {
+        timerRemainingSec = DEFAULT_TIMER_SEC;
+      }
+      timerRunning = true;
+      timerEndTs = (new Date()).getTime() + timerRemainingSec * 1000;
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(tickTimer, 250);
+      renderTimer();
+    }
+  }
+
+  function resetTimer() {
+    stopAlarmRing();
+    timerRunning = false;
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    timerRemainingSec = DEFAULT_TIMER_SEC;
+    renderTimer();
+  }
+
+  function addFiveMinutes() {
+    unlockAudio();
+    stopAlarmRing();
+    timerRemainingSec += 5 * 60;
+    if (timerRunning) {
+      timerEndTs = (new Date()).getTime() + timerRemainingSec * 1000;
+    }
+    renderTimer();
+  }
+
+  /* ==========================================================================
+     7. FATURALAR (YAKLASAN ONE CIKAR, GUNLER YAZILABILIR & KALICI)
+     ========================================================================== */
+  var bills = loadStorage(STORAGE_KEYS.bills, DEFAULT_BILLS);
+  var editingBillId = null;
+
+  function getCurrentMonthKey() {
+    var now = new Date();
+    return now.getFullYear() + '-' + pad2(now.getMonth() + 1);
+  }
+
+  function getDaysUntilDue(dueDay) {
+    var now = new Date();
+    var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var y = now.getFullYear();
+    var m = now.getMonth();
+
+    /* Bu aydaki son gunu kontrol et (or. Subat'ta 30 girildiyse 28/29 al) */
+    var lastDayThisMonth = (new Date(y, m + 1, 0)).getDate();
+    var targetDay = Math.min(dueDay, lastDayThisMonth);
+    var dueDate = new Date(y, m, targetDay);
+
+    var diff = Math.round((dueDate.getTime() - todayStart.getTime()) / 86400000);
+    if (diff < 0) {
+      /* Bu ayki gun gecmisse gelecek ayin son odeme gununu hesapla */
+      var lastDayNextMonth = (new Date(y, m + 2, 0)).getDate();
+      var nextTargetDay = Math.min(dueDay, lastDayNextMonth);
+      var nextDueDate = new Date(y, m + 1, nextTargetDay);
+      diff = Math.round((nextDueDate.getTime() - todayStart.getTime()) / 86400000);
+    }
+    return diff;
+  }
+
+  function renderBills() {
+    var monthKey = getCurrentMonthKey();
+    var list = [];
+    for (var i = 0; i < bills.length; i++) {
+      var b = bills[i];
+      var isPaid = (b.paidMonth === monthKey);
+      var daysLeft = getDaysUntilDue(b.dueDay);
+      list.push({
+        id: b.id,
+        name: b.name,
+        dueDay: b.dueDay,
+        isPaid: isPaid,
+        daysLeft: daysLeft
+      });
+    }
+
+    /* Odenmemis ve gunu en yakin olanlar en uste */
+    list.sort(function (a, b) {
+      if (a.isPaid !== b.isPaid) return a.isPaid ? 1 : -1;
+      return a.daysLeft - b.daysLeft;
+    });
+
+    var html = '';
+    for (var j = 0; j < list.length; j++) {
+      var item = list[j];
+      var cls = 'bill-item';
+      var statusText = '';
+
+      if (item.isPaid) {
+        cls += ' is-paid';
+        statusText = 'Bu ay ödendi';
+      } else if (item.daysLeft === 0) {
+        cls += ' is-urgent';
+        statusText = 'BUGÜN SON GÜN!';
+      } else if (item.daysLeft === 1) {
+        cls += ' is-urgent';
+        statusText = 'YARIN son gün!';
+      } else if (item.daysLeft <= 3) {
+        cls += ' is-urgent';
+        statusText = item.daysLeft + ' gün kaldı!';
+      } else if (item.daysLeft <= 7) {
+        cls += ' is-soon';
+        statusText = item.daysLeft + ' gün kaldı';
+      } else {
+        statusText = item.daysLeft + ' gün kaldı';
+      }
+
+      html += '<div class="' + cls + '">' +
+        '<div class="bill-info">' +
+          '<div class="bill-name">' + escapeHtml(item.name) + '</div>' +
+          '<div class="bill-sub">' + statusText + '</div>' +
+        '</div>' +
+        '<div class="bill-actions">' +
+          '<button type="button" class="bill-day-btn" data-action="edit-bill" data-id="' + item.id + '">Gün: ' + item.dueDay + '</button>' +
+          '<button type="button" class="bill-paid-btn" data-action="toggle-bill" data-id="' + item.id + '">' + (item.isPaid ? 'Ödendi' : 'Öde') + '</button>' +
+        '</div>' +
+      '</div>';
+    }
+    document.getElementById('bills-list').innerHTML = html;
+  }
+
+  function openBillModal(billId) {
+    var target = null;
+    for (var i = 0; i < bills.length; i++) {
+      if (bills[i].id === billId) {
+        target = bills[i];
+        break;
+      }
+    }
+    if (!target) return;
+    editingBillId = billId;
+    document.getElementById('modal-bill-title').innerHTML = escapeHtml(target.name) + ' — Son Ödeme Günü';
+    var inp = document.getElementById('modal-bill-day');
+    inp.value = target.dueDay;
+    document.getElementById('bill-modal').className = 'modal-backdrop is-open';
+    try { inp.focus(); } catch (e) {}
+  }
+
+  function closeBillModal() {
+    editingBillId = null;
+    document.getElementById('bill-modal').className = 'modal-backdrop';
+  }
+
+  function saveBillModal() {
+    if (!editingBillId) return;
+    var val = parseInt(document.getElementById('modal-bill-day').value, 10);
+    if (isNaN(val) || val < 1) val = 1;
+    if (val > 31) val = 31;
+
+    for (var i = 0; i < bills.length; i++) {
+      if (bills[i].id === editingBillId) {
+        bills[i].dueDay = val;
+        break;
+      }
+    }
+    saveStorage(STORAGE_KEYS.bills, bills);
+    closeBillModal();
+    renderBills();
+  }
+
+  /* ==========================================================================
+     OLAY DINLEYICILERI (EVENT DELEGATION)
+     ========================================================================== */
+  document.getElementById('btn-refresh-weather').addEventListener('click', function () {
+    fetchWeather();
+  });
+
+  document.getElementById('btn-refresh-prayer').addEventListener('click', function () {
+    fetchPrayerTimes();
+  });
+
+  document.getElementById('btn-timer-main').addEventListener('click', toggleTimer);
+  document.getElementById('btn-timer-toggle').addEventListener('click', toggleTimer);
+  document.getElementById('btn-timer-plus').addEventListener('click', addFiveMinutes);
+  document.getElementById('btn-timer-reset').addEventListener('click', resetTimer);
+  document.getElementById('btn-test-sound').addEventListener('click', function () {
+    unlockAudio();
+    playChimeOnce();
+  });
+
+  document.getElementById('btn-add-cal').addEventListener('click', addCalendarEvent);
+  document.getElementById('cal-title-input').addEventListener('keypress', function (e) {
+    if (e.keyCode === 13) addCalendarEvent();
+  });
+  document.getElementById('btn-reset-calendar').addEventListener('click', function () {
+    familyEvents = cloneArray(DEFAULT_FAMILY_EVENTS);
+    saveStorage(STORAGE_KEYS.calendar, familyEvents);
+    renderCalendar();
+  });
+
+  document.getElementById('calendar-list').addEventListener('click', function (e) {
+    var target = e.target;
+    while (target && target !== this) {
+      var action = target.getAttribute('data-action');
+      if (action === 'toggle-cal' || action === 'del-cal') {
+        var id = parseInt(target.getAttribute('data-id'), 10);
+        if (action === 'toggle-cal') {
+          for (var i = 0; i < familyEvents.length; i++) {
+            if (familyEvents[i].id === id) {
+              familyEvents[i].done = !familyEvents[i].done;
+              break;
+            }
+          }
+        } else if (action === 'del-cal') {
+          var next = [];
+          for (var j = 0; j < familyEvents.length; j++) {
+            if (familyEvents[j].id !== id) next.push(familyEvents[j]);
+          }
+          familyEvents = next;
+        }
+        saveStorage(STORAGE_KEYS.calendar, familyEvents);
+        renderCalendar();
+        return;
+      }
+      target = target.parentNode;
+    }
+  });
+
+  document.getElementById('btn-add-shop').addEventListener('click', addShoppingItem);
+  document.getElementById('shop-input').addEventListener('keypress', function (e) {
+    if (e.keyCode === 13) addShoppingItem();
+  });
+  document.getElementById('btn-clear-shop').addEventListener('click', function () {
+    var next = [];
+    for (var i = 0; i < shoppingItems.length; i++) {
+      if (!shoppingItems[i].checked) next.push(shoppingItems[i]);
+    }
+    shoppingItems = next;
+    saveStorage(STORAGE_KEYS.shopping, shoppingItems);
+    renderShopping();
+  });
+
+  document.getElementById('shopping-list').addEventListener('click', function (e) {
+    var target = e.target;
+    while (target && target !== this) {
+      var action = target.getAttribute('data-action');
+      if (action === 'toggle-shop' || action === 'del-shop') {
+        var id = parseInt(target.getAttribute('data-id'), 10);
+        if (action === 'toggle-shop') {
+          for (var i = 0; i < shoppingItems.length; i++) {
+            if (shoppingItems[i].id === id) {
+              shoppingItems[i].checked = !shoppingItems[i].checked;
+              break;
+            }
+          }
+        } else if (action === 'del-shop') {
+          var next = [];
+          for (var j = 0; j < shoppingItems.length; j++) {
+            if (shoppingItems[j].id !== id) next.push(shoppingItems[j]);
+          }
+          shoppingItems = next;
+        }
+        saveStorage(STORAGE_KEYS.shopping, shoppingItems);
+        renderShopping();
+        return;
+      }
+      target = target.parentNode;
+    }
+  });
+
+  document.getElementById('bills-list').addEventListener('click', function (e) {
+    var target = e.target;
+    while (target && target !== this) {
+      var action = target.getAttribute('data-action');
+      if (action === 'edit-bill' || action === 'toggle-bill') {
+        var id = target.getAttribute('data-id');
+        if (action === 'edit-bill') {
+          openBillModal(id);
+        } else if (action === 'toggle-bill') {
+          var monthKey = getCurrentMonthKey();
+          for (var i = 0; i < bills.length; i++) {
+            if (bills[i].id === id) {
+              bills[i].paidMonth = (bills[i].paidMonth === monthKey) ? '' : monthKey;
+              break;
+            }
+          }
+          saveStorage(STORAGE_KEYS.bills, bills);
+          renderBills();
+        }
+        return;
+      }
+      target = target.parentNode;
+    }
+  });
+
+  document.getElementById('btn-modal-cancel').addEventListener('click', closeBillModal);
+  document.getElementById('btn-modal-save').addEventListener('click', saveBillModal);
+  document.getElementById('modal-bill-day').addEventListener('keypress', function (e) {
+    if (e.keyCode === 13) saveBillModal();
+  });
+  document.getElementById('bill-modal').addEventListener('click', function (e) {
+    if (e.target === this) closeBillModal();
+  });
+
+  /* ==========================================================================
+     BASLATMA
+     ========================================================================== */
+  renderShopping();
+  renderBills();
+  renderTimer();
+  updateClock();
+  fetchWeather();
+
+  setInterval(updateClock, 1000);
+  setInterval(fetchWeather, 30 * 60 * 1000);       /* 30 dakikada bir hava durumu */
+  setInterval(fetchPrayerTimes, 6 * 60 * 60 * 1000); /* 6 saatte bir ezan vakitleri */
+})();
+</script>
+</body>
+</html>
